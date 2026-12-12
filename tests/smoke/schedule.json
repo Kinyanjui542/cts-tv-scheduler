@@ -1,0 +1,9 @@
+{
+  "media": [
+    { "id": "m", "title": "Smoke Programme", "path": "/tmp/none.mp4", "durationSeconds": 86399 }
+  ],
+  "entries": [
+    { "id": "all-day", "title": "Smoke Programme", "mediaId": "m", "computerId": "main",
+      "startTime": "00:00:00", "durationSeconds": 86399, "recurrence": "Daily" }
+  ]
+}

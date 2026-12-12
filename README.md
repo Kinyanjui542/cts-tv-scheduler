@@ -12,7 +12,7 @@ without an operator present. vMix does the playing; this app decides what plays 
 | SQLite storage (media, schedule, execution records, settings, logs) | Built, covered by tests |
 | Automation engine (exact-time start, no duplicates, restart recovery, missed-event log, filler, Now Playing JSON) | Built, covered by tests |
 | vMix client and playout driver (official API functions only, per-computer path mapping) | Built, tested against a mock vMix |
-| Windows service host | Next |
+| Windows service host (runs 24/7, starts with Windows, auto-restarts, reads `schedule.json`) | Built, smoke-tested on Linux, Windows package built by CI |
 | WPF dashboard, schedule timeline, media library | Next |
 | Playlists, commercial breaks, ticker, EPG, WordPress sync | Later phases |
 
@@ -23,8 +23,22 @@ Not yet verified against a real vMix instance. See "Testing against real vMix" b
 ```
 src/Cts.Core    scheduling, storage, automation engine (no vMix dependency)
 src/Cts.VMix    vMix HTTP client and playout driver
+src/Cts.Service Windows service host (CtsEngine.exe)
 tests/Cts.Tests unit and integration tests (mock vMix over HTTP, fake clock)
 ```
+
+## Install the engine on the vMix/broadcast PC
+
+1. Open the latest successful run under the repo's Actions tab and download the `CtsTvScheduler-win-x64` artifact. Unzip it.
+2. Edit `appsettings.json` in that folder: set each vMix computer's `Host` (and `Port`, default 8088), and add `PathMaps`
+   if a vMix PC sees the media at a different path.
+3. Right-click `install-service.ps1`, Run with PowerShell as Administrator. It installs the `CtsTvEngine` service, starts it,
+   and creates `C:\ProgramData\CtsTvScheduler\schedule.json` from the example.
+4. Edit `schedule.json` (media and programmes). Saving the file reloads the schedule within ~10 seconds; a broken file is
+   rejected and the old schedule keeps running. Use full `HH:mm:ss` times.
+
+Data lives in `C:\ProgramData\CtsTvScheduler` (database, schedule, `nowplaying.json`). Until the dashboard exists,
+`schedule.json` is the source of truth: programmes removed from it are removed from the schedule.
 
 ## Build and test
 

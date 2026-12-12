@@ -22,6 +22,30 @@ jobs:
         run: dotnet build tests/Cts.Tests/Cts.Tests.csproj --no-restore -c Release
       - name: Test
         run: dotnet test tests/Cts.Tests/Cts.Tests.csproj --no-build -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal"
+      - name: Build service
+        run: dotnet build src/Cts.Service/Cts.Service.csproj -c Release
+      - name: Smoke test service (starts it, expects a Now Playing file)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          mkdir -p /tmp/cts
+          cp tests/smoke/schedule.json /tmp/cts/schedule.json
+          export Cts__DatabasePath=/tmp/cts/cts.db
+          export Cts__ScheduleFilePollSeconds=2
+          timeout 15 dotnet run --project src/Cts.Service/Cts.Service.csproj -c Release --no-build || true
+          test -f /tmp/cts/cts.db
+          test -f /tmp/cts/nowplaying.json
+          cat /tmp/cts/nowplaying.json
+          grep -q "Smoke Programme" /tmp/cts/nowplaying.json
+      - name: Publish engine for Windows
+        if: matrix.os == 'windows-latest'
+        run: dotnet publish src/Cts.Service/Cts.Service.csproj -c Release -r win-x64 --self-contained -o publish/CtsTvScheduler
+      - name: Upload Windows engine
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CtsTvScheduler-win-x64
+          path: publish/CtsTvScheduler
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

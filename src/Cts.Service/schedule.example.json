@@ -1,0 +1,16 @@
+{
+  // Copy this to C:\ProgramData\CtsTvScheduler\schedule.json and edit it.
+  // The engine reloads the file within a few seconds of saving. A broken file is rejected and the old schedule keeps running.
+  // Times are Africa/Nairobi. Use the full HH:mm:ss form.
+  "media": [
+    { "id": "ident", "title": "Channel Ident", "path": "D:\\Media\\Idents\\cts-ident.mp4", "durationSeconds": 30, "category": "Channel Identifications" },
+    { "id": "morning", "title": "Morning Music", "path": "D:\\Media\\Music\\morning-mix.mp4", "durationSeconds": 3600, "category": "Music Videos" },
+    { "id": "filler", "title": "Filler Loop", "path": "D:\\Media\\Filler\\filler.mp4", "durationSeconds": 600, "category": "Filler Content" }
+  ],
+  "entries": [
+    { "id": "morning-music", "title": "Morning Music", "mediaId": "morning", "computerId": "main",
+      "startTime": "08:00:00", "durationSeconds": 3600, "recurrence": "Daily" },
+    { "id": "weekend-special", "title": "Weekend Special", "mediaId": "morning", "computerId": "main",
+      "startTime": "20:00:00", "durationSeconds": 3600, "recurrence": "Weekly", "days": ["Saturday", "Sunday"] }
+  ]
+}

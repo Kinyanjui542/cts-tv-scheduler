@@ -68,4 +68,6 @@ public static class LogEvents
     public const string FillerStarted = "FillerStarted";
     public const string Recovery = "Recovery";
     public const string EngineError = "EngineError";
+    public const string ScheduleImported = "ScheduleImported";
+    public const string ScheduleError = "ScheduleError";
 }

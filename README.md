@@ -14,6 +14,7 @@ without an operator present. vMix does the playing; this app decides what plays 
 | vMix client and playout driver (official API functions only, per-computer path mapping) | Built, tested against a mock vMix |
 | Windows service host (runs 24/7, starts with Windows, auto-restarts, reads `schedule.json`) | Built, smoke-tested on Linux, Windows package built by CI |
 | WPF dashboard: now/next, programmes, video library (`Dashboard\CtsDashboard.exe`) | Built, not yet tried on a PC |
+| Back-to-back blocks and gap filler for 24/7 running | Built, not yet tried on a PC |
 | Schedule timeline view | Next |
 | Playlists, commercial breaks, ticker, EPG, WordPress sync | Later phases |
 

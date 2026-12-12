@@ -42,7 +42,7 @@ public partial class MainWindow : Window
                 e.MediaId is not null && videos.TryGetValue(e.MediaId, out var v) ? v : "(missing)",
                 Format(e.DurationSeconds), Describe(e))).ToList();
             VideoGrid.ItemsSource = doc.Media.OrderBy(m => m.Title)
-                .Select(m => new VideoRow(m.Id, m.Title, Format(m.DurationSeconds), m.Path)).ToList();
+                .Select(m => new VideoRow(m.Id, m.Id == doc.FillerMediaId ? m.Title + "  (filler)" : m.Title, Format(m.DurationSeconds), m.Path)).ToList();
             ErrorText.Text = "";
             return doc;
         }
@@ -125,6 +125,25 @@ public partial class MainWindow : Window
         var doc = Reload();
         if (doc is null) return;
         foreach (var item in added.Where(a => doc.Media.All(m => m.Path != a.Path))) doc.Put(item);
+        Save(doc);
+    }
+
+    private void UseFiller_Click(object sender, RoutedEventArgs e)
+    {
+        if (VideoGrid.SelectedItem is not VideoRow row) return;
+        var doc = Reload();
+        if (doc is null) return;
+        doc.FillerMediaId = doc.FillerMediaId == row.Id ? null : row.Id; // click again to clear
+        Save(doc);
+    }
+
+    private void AddBlock_Click(object sender, RoutedEventArgs e)
+    {
+        var doc = Reload();
+        if (doc is null) return;
+        var window = new BlockWindow(doc, _resolver) { Owner = this };
+        if (window.ShowDialog() != true) return;
+        foreach (var entry in window.Results) doc.Put(entry);
         Save(doc);
     }
 

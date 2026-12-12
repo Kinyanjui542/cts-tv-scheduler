@@ -59,6 +59,34 @@ public sealed class ScheduleDocumentTests : IDisposable
     }
 
     [Fact]
+    public void Back_to_back_videos_follow_each_other_across_midnight()
+    {
+        var first = Entry("x", 23) with { Recurrence = RecurrenceKind.Weekly, Days = new[] { DayOfWeek.Saturday } };
+        var videos = new[] { new MediaItem("a", "A", "a.mp4", 3600), new MediaItem("b", "B", "b.mp4", 60) };
+
+        var entries = ScheduleDocument.BackToBack(first, videos);
+
+        Assert.Equal(new TimeOnly(23, 0), entries[0].StartTime);
+        Assert.Equal(new TimeOnly(0, 0), entries[1].StartTime);
+        Assert.Equal(new[] { DayOfWeek.Sunday }, entries[1].Days);
+    }
+
+    [Fact]
+    public void Chosen_filler_is_saved_reaches_the_engine_and_cannot_be_removed()
+    {
+        var doc = ScheduleDocument.Load(File_);
+        doc.Put(new MediaItem("f", "Filler", "f.mp4", 60));
+        doc.FillerMediaId = "f";
+        doc.Save();
+
+        using var store = new SqliteStore(":memory:");
+        ScheduleFileImporter.Import(store, File.ReadAllText(File_), new ScheduleResolver(), DateTimeOffset.UtcNow);
+
+        Assert.Equal("f", store.GetSetting(AutomationEngine.FillerSettingKey));
+        Assert.False(ScheduleDocument.Load(File_).RemoveMedia("f"));
+    }
+
+    [Fact]
     public void Broken_file_is_not_silently_replaced()
     {
         Directory.CreateDirectory(_dir);

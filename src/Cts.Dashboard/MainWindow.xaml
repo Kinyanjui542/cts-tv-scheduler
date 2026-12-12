@@ -19,6 +19,7 @@
         <DockPanel Margin="8">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Content="Add programme" Click="AddProgramme_Click"/>
+            <Button Content="Add back to back" Click="AddBlock_Click"/>
             <Button Content="Edit" Click="EditProgramme_Click"/>
             <Button Content="Delete" Click="DeleteProgramme_Click"/>
           </StackPanel>
@@ -38,6 +39,7 @@
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Content="Add videos" Click="AddVideos_Click"/>
             <Button Content="Remove" Click="RemoveVideo_Click"/>
+            <Button Content="Use as gap filler" Click="UseFiller_Click"/>
           </StackPanel>
           <DataGrid x:Name="VideoGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>

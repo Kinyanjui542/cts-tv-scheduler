@@ -44,6 +44,11 @@ public sealed record NowPlayingInfo(ProgrammeInfo? Now, ProgrammeInfo? Next, str
 public sealed class AutomationEngine
 {
     private const string LastTickKey = "last_tick_utc";
+    /// <summary>Filler chosen in schedule.json; it wins over the one in the service settings.</summary>
+    public const string FillerSettingKey = "filler_media_id";
+
+    private string? FillerId =>
+        _store.GetSetting(FillerSettingKey) is { Length: > 0 } chosen ? chosen : _opt.FillerMediaId;
 
     private readonly SqliteStore _store;
     private readonly ScheduleResolver _resolver;
@@ -151,7 +156,7 @@ public sealed class AutomationEngine
                 }
             }
         }
-        else if (_opt.FillerMediaId is not null && !_fillerActive)
+        else if (FillerId is not null && !_fillerActive)
         {
             await StartFillerAsync(now, "No programme scheduled", ct);
         }
@@ -202,7 +207,7 @@ public sealed class AutomationEngine
         }
 
         _store.SetExecutionStatus(occ.EventId, "failed", result.Message);
-        if (_opt.FillerMediaId is not null)
+        if (FillerId is not null)
         {
             await StartFillerAsync(now, $"Fallback for failed '{occ.Title}'", ct, occ.ComputerId);
         }
@@ -211,12 +216,12 @@ public sealed class AutomationEngine
     private async Task StartFillerAsync(DateTimeOffset now, string reason, CancellationToken ct, string? computerId = null)
     {
         var computer = computerId ?? _opt.DefaultComputerId;
-        var filler = _opt.FillerMediaId is null ? null : _store.GetMedia(_opt.FillerMediaId);
+        var filler = FillerId is null ? null : _store.GetMedia(FillerId);
         _fillerActive = true; // do not retry every tick; reset when a programme starts successfully
 
         if (filler is null)
         {
-            _store.AddLog(now, "Error", LogEvents.MediaMissing, $"Filler media '{_opt.FillerMediaId}' not found", computer);
+            _store.AddLog(now, "Error", LogEvents.MediaMissing, $"Filler media '{FillerId}' not found", computer);
             return;
         }
 

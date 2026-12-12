@@ -36,6 +36,8 @@ if ($null -ne $savedSettings) { Set-Content -Path $settings -Value $savedSetting
 
 $dataDir = Join-Path $env:ProgramData "CtsTvScheduler"
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+# Let the dashboard (run by a normal user) edit the schedule. S-1-5-32-545 is the Users group.
+icacls.exe $dataDir /grant "*S-1-5-32-545:(OI)(CI)M" /T | Out-Null
 $schedule = Join-Path $dataDir "schedule.json"
 if (-not (Test-Path $schedule)) {
     Copy-Item -Path (Join-Path $InstallDir "schedule.example.json") -Destination $schedule

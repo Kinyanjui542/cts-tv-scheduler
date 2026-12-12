@@ -40,6 +40,9 @@ jobs:
       - name: Publish engine for Windows
         if: matrix.os == 'windows-latest'
         run: dotnet publish src/Cts.Service/Cts.Service.csproj -c Release -r win-x64 --self-contained -o publish/CtsTvScheduler
+      - name: Publish dashboard for Windows
+        if: matrix.os == 'windows-latest'
+        run: dotnet publish src/Cts.Dashboard/Cts.Dashboard.csproj -c Release -r win-x64 --self-contained -o publish/CtsTvScheduler/Dashboard
       - name: Upload Windows engine
         if: matrix.os == 'windows-latest'
         uses: actions/upload-artifact@v4

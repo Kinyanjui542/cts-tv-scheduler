@@ -13,7 +13,8 @@ without an operator present. vMix does the playing; this app decides what plays 
 | Automation engine (exact-time start, no duplicates, restart recovery, missed-event log, filler, Now Playing JSON) | Built, covered by tests |
 | vMix client and playout driver (official API functions only, per-computer path mapping) | Built, tested against a mock vMix |
 | Windows service host (runs 24/7, starts with Windows, auto-restarts, reads `schedule.json`) | Built, smoke-tested on Linux, Windows package built by CI |
-| WPF dashboard, schedule timeline, media library | Next |
+| WPF dashboard: now/next, programmes, video library (`Dashboard\CtsDashboard.exe`) | Built, not yet tried on a PC |
+| Schedule timeline view | Next |
 | Playlists, commercial breaks, ticker, EPG, WordPress sync | Later phases |
 
 Not yet verified against a real vMix instance. See "Testing against real vMix" below.
@@ -24,6 +25,7 @@ Not yet verified against a real vMix instance. See "Testing against real vMix" b
 src/Cts.Core    scheduling, storage, automation engine (no vMix dependency)
 src/Cts.VMix    vMix HTTP client and playout driver
 src/Cts.Service Windows service host (CtsEngine.exe)
+src/Cts.Dashboard WPF dashboard (CtsDashboard.exe), edits schedule.json
 tests/Cts.Tests unit and integration tests (mock vMix over HTTP, fake clock)
 ```
 

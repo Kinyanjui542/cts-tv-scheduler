@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore tests/Cts.Tests/Cts.Tests.csproj
+      - name: Build
+        run: dotnet build tests/Cts.Tests/Cts.Tests.csproj --no-restore -c Release
+      - name: Test
+        run: dotnet test tests/Cts.Tests/Cts.Tests.csproj --no-build -c Release --logger "trx;LogFileName=results.trx" --logger "console;verbosity=normal"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: "**/TestResults/*.trx"

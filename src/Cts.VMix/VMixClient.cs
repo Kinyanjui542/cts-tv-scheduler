@@ -2,7 +2,11 @@ using System.Xml.Linq;
 
 namespace Cts.VMix;
 
-public sealed record VMixInput(string Key, int Number, string Type, string Title, string State);
+public sealed record VMixInput(string Key, int Number, string Type, string Title, string State)
+{
+    /// <summary>Names of the text fields in a title input, e.g. "Headline.Text".</summary>
+    public IReadOnlyList<string> TextFields { get; init; } = Array.Empty<string>();
+}
 
 public sealed record VMixState(
     string Version,
@@ -23,7 +27,10 @@ public sealed record VMixState(
                 Number: int.TryParse((string?)el.Attribute("number"), out var n) ? n : 0,
                 Type: (string?)el.Attribute("type") ?? "",
                 Title: (string?)el.Attribute("title") ?? "",
-                State: (string?)el.Attribute("state") ?? ""));
+                State: (string?)el.Attribute("state") ?? "")
+            {
+                TextFields = el.Elements("text").Select(t => (string?)t.Attribute("name")).OfType<string>().ToList()
+            });
         }
 
         int? active = int.TryParse(root.Element("active")?.Value, out var a) ? a : null;

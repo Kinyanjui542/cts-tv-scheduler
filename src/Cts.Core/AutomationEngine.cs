@@ -56,6 +56,7 @@ public sealed class AutomationEngine
     private readonly IClock _clock;
     private readonly EngineOptions _opt;
 
+    private readonly TitleRunner? _titles;
     private bool _fillerActive;
     private string? _lastNowPlayingKey;
 
@@ -67,6 +68,7 @@ public sealed class AutomationEngine
         _driver = driver;
         _clock = clock ?? new SystemClock();
         _opt = options ?? new EngineOptions();
+        if (driver is ITitleDriver titles) _titles = new TitleRunner(store, titles, resolver.TimeZone);
     }
 
     public bool Paused { get; private set; }
@@ -162,6 +164,14 @@ public sealed class AutomationEngine
         }
 
         PublishNowPlaying(now, current, next);
+
+        if (_titles is not null)
+        {
+            // Only name a programme that really is on air.
+            var onAir = current is not null && _store.GetExecutionStatus(current.EventId) == "playing" ? current : null;
+            var upcoming = occurrences.Where(o => o.Start > now).ToList();
+            await _titles.TickAsync(now, onAir, upcoming, current?.ComputerId ?? _opt.DefaultComputerId, ct);
+        }
     }
 
     private async Task StartOccurrenceAsync(Occurrence occ, DateTimeOffset now, TimeSpan offset, CancellationToken ct)

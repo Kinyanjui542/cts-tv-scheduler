@@ -63,6 +63,42 @@
           </DataGrid>
         </DockPanel>
       </TabItem>
+      <TabItem Header="On-screen titles">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="8" MaxWidth="520" HorizontalAlignment="Left" Width="520">
+            <CheckBox x:Name="TitlesOn" Content="Show titles on air" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <TextBlock Text="vMix address" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBox x:Name="VMixHost" Text="127.0.0.1" Width="140" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <Button Content="Load titles from vMix" Click="LoadTitles_Click"/>
+            </StackPanel>
+            <TextBlock Text="Now / Next title design"/>
+            <ComboBox x:Name="TitleInputBox" DisplayMemberPath="Name" SelectionChanged="TitleInput_Changed" Margin="0,2,0,6"/>
+            <TextBlock Text="Text field for Now Playing"/>
+            <ComboBox x:Name="NowFieldBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Text field for Coming Up Next"/>
+            <ComboBox x:Name="NextFieldBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Overlay channel"/>
+            <ComboBox x:Name="OverlayBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Appear this many seconds after a video starts"/>
+            <TextBox x:Name="DelayBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Stay on screen for (seconds)"/>
+            <TextBox x:Name="ShowBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Appear again this many seconds before the end (0 = no)"/>
+            <TextBox x:Name="BeforeEndBox" Margin="0,2,0,12"/>
+            <TextBlock Text="Coming-up list design"/>
+            <ComboBox x:Name="LineupInputBox" DisplayMemberPath="Name" SelectionChanged="LineupInput_Changed" Margin="0,2,0,6"/>
+            <TextBlock Text="Text field for the list"/>
+            <ComboBox x:Name="LineupFieldBox" Margin="0,2,0,6"/>
+            <TextBlock Text="Show the list every (minutes, 0 = never)"/>
+            <TextBox x:Name="LineupEveryBox" Margin="0,2,0,10"/>
+            <StackPanel Orientation="Horizontal">
+              <Button Content="Save titles" Click="SaveTitles_Click"/>
+              <Button Content="Test on air (5 seconds)" Click="TestTitle_Click"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
       <TabItem Header="Videos">
         <DockPanel Margin="8">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">

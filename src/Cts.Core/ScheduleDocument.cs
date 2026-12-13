@@ -39,7 +39,10 @@ public sealed class ScheduleDocument
         try
         {
             var file = JsonSerializer.Deserialize<ScheduleFile>(File.ReadAllText(path), Options);
-            return new ScheduleDocument(path, file?.Media ?? new(), file?.Entries ?? new(), file?.FillerMediaId);
+            return new ScheduleDocument(path, file?.Media ?? new(), file?.Entries ?? new(), file?.FillerMediaId)
+            {
+                Titles = file?.Titles
+            };
         }
         catch (JsonException ex)
         {
@@ -47,12 +50,14 @@ public sealed class ScheduleDocument
         }
     }
 
+    public TitleSettings? Titles { get; set; }
+
     public void Save()
     {
         var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(Path))!;
         Directory.CreateDirectory(folder);
         var temp = Path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(new ScheduleFile(Media, Entries, FillerMediaId), Options));
+        File.WriteAllText(temp, JsonSerializer.Serialize(new ScheduleFile(Media, Entries, FillerMediaId, Titles), Options));
         File.Move(temp, Path, overwrite: true);
     }
 

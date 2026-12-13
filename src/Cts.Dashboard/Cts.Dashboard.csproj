@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cts.Core\Cts.Core.csproj" />
+    <ProjectReference Include="..\Cts.VMix\Cts.VMix.csproj" />
   </ItemGroup>
 </Project>

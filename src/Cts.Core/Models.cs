@@ -70,4 +70,5 @@ public static class LogEvents
     public const string EngineError = "EngineError";
     public const string ScheduleImported = "ScheduleImported";
     public const string ScheduleError = "ScheduleError";
+    public const string TitleFailed = "TitleFailed";
 }

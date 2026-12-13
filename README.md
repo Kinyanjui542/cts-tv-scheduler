@@ -16,6 +16,7 @@ without an operator present. vMix does the playing; this app decides what plays 
 | WPF dashboard: now/next, programmes, video library (`Dashboard\CtsDashboard.exe`) | Built, not yet tried on a PC |
 | Back-to-back blocks and gap filler for 24/7 running | Built, not yet tried on a PC |
 | 24-hour rundown with gaps and overlaps, play log CSV export | Built, not yet tried on a PC |
+| On-screen Now / Next and coming-up titles using vMix title inputs | Built, not yet tried on a PC |
 | Playlists, commercial breaks, ticker, EPG, WordPress sync | Later phases |
 
 Not yet verified against a real vMix instance. See "Testing against real vMix" below.

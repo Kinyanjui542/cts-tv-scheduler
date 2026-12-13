@@ -8,7 +8,7 @@ public sealed class ScheduleFileException : Exception
     public ScheduleFileException(string message, Exception? inner = null) : base(message, inner) { }
 }
 
-public sealed record ScheduleFile(List<MediaItem>? Media, List<ScheduleEntry>? Entries, string? FillerMediaId = null);
+public sealed record ScheduleFile(List<MediaItem>? Media, List<ScheduleEntry>? Entries, string? FillerMediaId = null, TitleSettings? Titles = null);
 
 public sealed record ImportResult(int MediaCount, int EntryCount, IReadOnlyList<string> Warnings);
 
@@ -87,6 +87,7 @@ public static class ScheduleFileImporter
         // Everything validated: now apply.
         foreach (var m in media) store.UpsertMedia(m);
         store.SetSetting(AutomationEngine.FillerSettingKey, file.FillerMediaId ?? "");
+        store.SetSetting(TitleRunner.SettingsKey, file.Titles is null ? "" : JsonSerializer.Serialize(file.Titles));
         foreach (var e in entries) store.UpsertEntry(e);
         foreach (var existing in store.GetEntries())
         {

@@ -29,7 +29,8 @@ public partial class MainWindow : Window
         timer.Start();
         RefreshStatus();
         DayPicker.SelectedDate = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _resolver.TimeZone).Date;
-        Reload();
+        var saved = Reload();
+        ShowTitleSettings(saved?.Titles ?? new TitleSettings());
     }
 
     /// <summary>Reads the file fresh so a change made elsewhere is not overwritten.</summary>

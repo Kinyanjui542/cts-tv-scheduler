@@ -93,6 +93,19 @@ public class VMixTests
     }
 
     [Fact]
+    public async Task Title_text_is_set_before_the_overlay_comes_in()
+    {
+        var state = VMixState.Parse("<vmix><inputs><input key=\"k\" number=\"1\" type=\"GT\" title=\"T\" state=\"Paused\">T<text index=\"0\" name=\"Headline.Text\">x</text></input></inputs></vmix>");
+        Assert.Equal(new[] { "Headline.Text" }, state.Inputs[0].TextFields.ToArray());
+
+        var (driver, mock) = NewDriver();
+        await driver.ShowTitleAsync("main", "k", new Dictionary<string, string> { ["Headline.Text"] = "Hi" }, 2, CancellationToken.None);
+        await driver.HideTitleAsync("main", 2, CancellationToken.None);
+
+        Assert.Equal(new[] { "SetText", "OverlayInput2In", "OverlayInput2Out" }, mock.Functions.ToArray());
+    }
+
+    [Fact]
     public async Task Client_sends_documented_function_names_with_escaped_parameters()
     {
         var (client, mock) = NewClient();

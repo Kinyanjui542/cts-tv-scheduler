@@ -14,7 +14,7 @@ public sealed class TransitionOptions
 }
 
 /// <summary>Plays media on the vMix computer assigned to each programme.</summary>
-public sealed class VMixPlayoutDriver : IPlayoutDriver
+public sealed class VMixPlayoutDriver : IPlayoutDriver, ITitleDriver
 {
     private readonly Func<string, VMixClient> _clientFor;
     private readonly PathMapper _paths;
@@ -33,6 +33,35 @@ public sealed class VMixPlayoutDriver : IPlayoutDriver
 
     public Task<PlayoutResult> StartFillerAsync(string computerId, MediaItem filler, CancellationToken ct) =>
         PlayAsync(computerId, filler, TimeSpan.Zero, loop: true, ct);
+
+    public async Task<PlayoutResult> ShowTitleAsync(string computerId, string input,
+        IReadOnlyDictionary<string, string> fields, int overlay, CancellationToken ct)
+    {
+        try
+        {
+            var client = _clientFor(computerId);
+            foreach (var (field, value) in fields) await client.SetTextAsync(input, field, value, ct);
+            await client.OverlayInAsync(overlay, input, ct);
+            return new PlayoutResult(true, "Title shown");
+        }
+        catch (Exception ex) when (ex is VMixException or ArgumentOutOfRangeException)
+        {
+            return new PlayoutResult(false, ex.Message);
+        }
+    }
+
+    public async Task<PlayoutResult> HideTitleAsync(string computerId, int overlay, CancellationToken ct)
+    {
+        try
+        {
+            await _clientFor(computerId).OverlayOutAsync(overlay, ct);
+            return new PlayoutResult(true, "Title hidden");
+        }
+        catch (Exception ex) when (ex is VMixException or ArgumentOutOfRangeException)
+        {
+            return new PlayoutResult(false, ex.Message);
+        }
+    }
 
     private async Task<PlayoutResult> PlayAsync(string computerId, MediaItem media, TimeSpan offset, bool loop, CancellationToken ct)
     {

@@ -11,6 +11,7 @@ namespace Cts.Dashboard;
 
 public sealed record ProgrammeRow(string Id, string Start, string Title, string Video, string Length, string Repeats);
 public sealed record VideoRow(string Id, string Title, string Length, string Path);
+public sealed record DayRow(string From, string To, string Length, string Title, string? EntryId, TimeSpan Start, bool IsGap, bool Overlaps);
 
 public partial class MainWindow : Window
 {
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
         timer.Tick += (_, _) => RefreshStatus();
         timer.Start();
         RefreshStatus();
+        DayPicker.SelectedDate = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _resolver.TimeZone).Date;
         Reload();
     }
 
@@ -43,6 +45,7 @@ public partial class MainWindow : Window
                 Format(e.DurationSeconds), Describe(e))).ToList();
             VideoGrid.ItemsSource = doc.Media.OrderBy(m => m.Title)
                 .Select(m => new VideoRow(m.Id, m.Id == doc.FillerMediaId ? m.Title + "  (filler)" : m.Title, Format(m.DurationSeconds), m.Path)).ToList();
+            ShowDay(doc);
             ErrorText.Text = "";
             return doc;
         }
@@ -50,6 +53,59 @@ public partial class MainWindow : Window
         {
             ErrorText.Text = ex.Message;
             return null;
+        }
+    }
+
+    private DateOnly SelectedDay =>
+        DateOnly.FromDateTime(DayPicker.SelectedDate ?? TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _resolver.TimeZone).DateTime);
+
+    private void ShowDay(ScheduleDocument doc)
+    {
+        var rows = Rundown.ForDay(doc.Entries, SelectedDay, _resolver);
+        var filler = doc.Media.FirstOrDefault(m => m.Id == doc.FillerMediaId);
+        RundownGrid.ItemsSource = rows.Select(r => new DayRow(
+            Clock(r.From), Clock(r.To), Clock(r.Length),
+            !r.IsGap ? r.Title : filler is null ? "GAP - nothing to play" : "GAP - filler: " + filler.Title,
+            r.EntryId, r.From, r.IsGap, r.Overlaps)).ToList();
+
+        var gaps = rows.Where(r => r.IsGap).ToList();
+        GapText.Text = gaps.Count == 0
+            ? "No gaps"
+            : $"Gaps: {gaps.Count}, {Clock(TimeSpan.FromTicks(gaps.Sum(g => g.Length.Ticks)))} in total. Double-click a gap to fill it.";
+    }
+
+    private static string Clock(TimeSpan t) => $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
+
+    private void Day_Changed(object? sender, System.Windows.Controls.SelectionChangedEventArgs e) => Reload();
+
+    private void Rundown_DoubleClick(object sender, RoutedEventArgs e)
+    {
+        if (RundownGrid.SelectedItem is not DayRow row) return;
+        if (row.EntryId is not null) EditProgramme(row.EntryId);
+        else EditProgramme(null, TimeOnly.FromTimeSpan(row.Start), SelectedDay);
+    }
+
+    private void ExportLog_Click(object sender, RoutedEventArgs e)
+    {
+        var database = Path.Combine(_dataDir, "cts.db");
+        if (!File.Exists(database))
+        {
+            MessageBox.Show(this, "There is no play log yet. Start the scheduler first.", Title);
+            return;
+        }
+
+        var day = SelectedDay;
+        var dialog = new SaveFileDialog { FileName = $"play-log-{day:yyyy-MM-dd}.csv", Filter = "CSV file|*.csv" };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            using var store = new SqliteStore(database);
+            var csv = PlayReport.Csv(store.GetLogs(int.MaxValue), day, _resolver.TimeZone);
+            File.WriteAllText(dialog.FileName, csv, System.Text.Encoding.UTF8);
+        }
+        catch (Exception ex) // the database can be busy or read-only; never close the dashboard over a report
+        {
+            MessageBox.Show(this, "Could not export the play log: " + ex.Message, Title);
         }
     }
 
@@ -79,7 +135,7 @@ public partial class MainWindow : Window
         if (ProgrammeGrid.SelectedItem is ProgrammeRow row) EditProgramme(row.Id);
     }
 
-    private void EditProgramme(string? id)
+    private void EditProgramme(string? id, TimeOnly? start = null, DateOnly? date = null)
     {
         var doc = Reload();
         if (doc is null) return;
@@ -89,7 +145,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var window = new ProgrammeWindow(doc, _resolver, doc.Entries.FirstOrDefault(x => x.Id == id)) { Owner = this };
+        var window = new ProgrammeWindow(doc, _resolver, doc.Entries.FirstOrDefault(x => x.Id == id), start, date) { Owner = this };
         if (window.ShowDialog() != true || window.Result is null) return;
         doc.Put(window.Result);
         Save(doc);

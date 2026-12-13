@@ -34,6 +34,35 @@
           </DataGrid>
         </DockPanel>
       </TabItem>
+      <TabItem Header="24 hours">
+        <DockPanel Margin="8">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <DatePicker x:Name="DayPicker" Width="140" Margin="0,0,8,0" SelectedDateChanged="Day_Changed"/>
+            <Button Content="Export play log" Click="ExportLog_Click"/>
+            <TextBlock x:Name="GapText" VerticalAlignment="Center"/>
+          </StackPanel>
+          <DataGrid x:Name="RundownGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserSortColumns="False" MouseDoubleClick="Rundown_DoubleClick">
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsGap}" Value="True">
+                    <Setter Property="Background" Value="#FFE7C2"/>
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Overlaps}" Value="True">
+                    <Setter Property="Background" Value="#F6C1C1"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="From" Binding="{Binding From}" Width="90"/>
+              <DataGridTextColumn Header="To" Binding="{Binding To}" Width="90"/>
+              <DataGridTextColumn Header="Length" Binding="{Binding Length}" Width="90"/>
+              <DataGridTextColumn Header="What plays" Binding="{Binding Title}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
       <TabItem Header="Videos">
         <DockPanel Margin="8">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">

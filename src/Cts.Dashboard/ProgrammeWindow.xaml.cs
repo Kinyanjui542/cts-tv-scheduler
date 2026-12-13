@@ -13,7 +13,8 @@ public partial class ProgrammeWindow : Window
 
     public ScheduleEntry? Result { get; private set; }
 
-    public ProgrammeWindow(ScheduleDocument doc, ScheduleResolver resolver, ScheduleEntry? existing)
+    public ProgrammeWindow(ScheduleDocument doc, ScheduleResolver resolver, ScheduleEntry? existing,
+        TimeOnly? suggestedStart = null, DateOnly? suggestedDate = null)
     {
         _doc = doc;
         _resolver = resolver;
@@ -33,8 +34,8 @@ public partial class ProgrammeWindow : Window
         var videos = doc.Media.OrderBy(m => m.Title).ToList();
         VideoBox.ItemsSource = videos;
         VideoBox.SelectedItem = videos.FirstOrDefault(m => m.Id == existing?.MediaId);
-        DateBox.SelectedDate = existing?.Date?.ToDateTime(TimeOnly.MinValue) ?? now.Date;
-        StartBox.Text = existing?.StartTime.ToString("HH:mm:ss") ?? now.AddMinutes(5).ToString("HH:mm", CultureInfo.InvariantCulture);
+        DateBox.SelectedDate = (existing?.Date ?? suggestedDate)?.ToDateTime(TimeOnly.MinValue) ?? now.Date;
+        StartBox.Text = (existing?.StartTime ?? suggestedStart)?.ToString("HH:mm:ss") ?? now.AddMinutes(5).ToString("HH:mm", CultureInfo.InvariantCulture);
         RepeatBox.SelectedIndex = (int)(existing?.Recurrence ?? RecurrenceKind.Once);
         if (existing is not null)
         {
